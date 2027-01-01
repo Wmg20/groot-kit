@@ -8,10 +8,10 @@ A pixel-style design system, a UI kit and a beginner's guide for building Claude
 
 ## Have a look
 
-Download this repository and open these two files in your browser. They work without a server:
+- **[The design system](https://wmg20.github.io/groot-kit/)** shows every component, with its code
+- **[The guide](https://wmg20.github.io/groot-kit/learn.html)** teaches you to build a plugin
 
-- `index.html` shows every component, with its code
-- `learn.html` is the guide
+Both also work offline: download this repository and open `index.html` or `learn.html`.
 
 ## Try it in Claude Code
 

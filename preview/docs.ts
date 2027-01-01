@@ -4,10 +4,10 @@ import { PARTS } from "./parts";
 declare const CHAPTERS: [slug: string, title: string][];
 
 const PAPERS: [file: string, title: string, about: string][] = [
-  ["KIT.md", "The kit in short", "How to start with it, its files, and all its rules."],
-  ["VSCODE.md", "What VS Code allows", "Every limit of a pane, and what each element ignores."],
-  ["WRITING.md", "How Groot words things", "The bot's voice, and how to say that something failed."],
-  ["REFERENCES.md", "Where the ideas came from", "What we read on motion, sound and design."],
+  ["https://github.com/Wmg20/groot-kit/blob/main/KIT.md", "The kit in short", "How to start with it, its files, and all its rules."],
+  ["https://github.com/Wmg20/groot-kit/blob/main/VSCODE.md", "What VS Code allows", "Every limit of a pane, and what each element ignores."],
+  ["https://github.com/Wmg20/groot-kit/blob/main/WRITING.md", "How Groot words things", "The bot's voice, and how to say that something failed."],
+  ["https://github.com/Wmg20/groot-kit/blob/main/REFERENCES.md", "Where the ideas came from", "What we read on motion, sound and design."],
 ];
 
 const missing = CHAPTERS.filter(([slug]) => !PARTS.some(([, , , all]) => slug in all)).map(([slug]) => slug);
@@ -25,4 +25,4 @@ export const DOCS: [string, string][] = [...PARTS.map(([name, id]) => [name, id]
 export const docsHtml = () =>
   `<header><h2>Documentation</h2><p>A guide in ${CHAPTERS.length} chapters, from your first plugin to how Groot works inside. You need not have built one before.</p><p class="whole"><a class="do" data-icon="play" href="learn.html">Start at chapter 1</a></p></header><div>` +
   PARTS.map(([name, id, about, all]) => block(name, id, about, Object.entries(all).map(chapter).join(""))).join("") +
-  block("Other papers", "d-papers", "Text files beside the guide.", PAPERS.map(([file, title, about]) => row(file, "", title, `${about} <code>${file}</code>`)).join("")) + "</div>";
+  block("Other papers", "d-papers", "Text files beside the guide.", PAPERS.map(([file, title, about]) => row(file, "", title, `${about} <code>${file.split("/").pop()}</code>`)).join("")) + "</div>";

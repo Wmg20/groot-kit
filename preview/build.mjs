@@ -62,6 +62,7 @@ function codeBlock(file, code, { look, path, language }) {
   const words = (said) => esc(said).replace(/`([^`]+)`/g, "<code>$1</code>");
   return `<div class="${kind}" data-rows="${rows.length}">${isBare ? copy : `<div class="head"><span>${path ?? LANGUAGES[language] ?? language}</span>${copy}</div>`}<pre${notes.length ? ' class="led"' : ""} tabindex="0"><code>${inside}</code></pre>${notes.length ? `<ol class="notes">${notes.map(([, said]) => `<li>${words(said)}</li>`).join("")}</ol>` : ""}</div>`;
 }
+const REPO = "https://github.com/Wmg20/groot-kit";
 const chapters = [];
 const pictures = [];
 const shown = new Set();
@@ -90,7 +91,8 @@ for (const file of files) {
       if (/^https?:/.test(to)) return `href="${to}" target="_blank" rel="noreferrer"`;
       const [path, place] = to.split("#");
       if (files.includes(path)) return `href="#${slugOf(path)}${place ? `--${place}` : ""}"`;
-      if (path.startsWith("../")) return `href="${path.slice(3)}"`;
+      // A website shows pages, not folders and code: those open on GitHub.
+      if (path.startsWith("../")) return path.endsWith(".html") ? `href="${path.slice(3)}"` : `href="${REPO}/${path.endsWith("/") ? "tree" : "blob"}/main/${path.slice(3)}" target="_blank" rel="noreferrer"`;
       throw new Error(`${file} links to ${to}, which is not there`);
     })
     .replace(/<!--@(\d+)-->/g, (_, at) => pictures[at]);
