@@ -4,6 +4,9 @@ import { share } from './kit/data'
 import type { Blank, Kid, Tone } from './kit'
 import { demo, DEMO } from './kit/demo'
 
+// For tests that calculate a lot: GitHub's computers take two to three times as long as a laptop.
+const SLOW = { timeoutMs: 30_000 }
+
 // The kit's rules that need no pane.
 const light = (hex: string) => {
   const part = (at: number) => { const c = parseInt(hex.slice(at, at + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
@@ -91,7 +94,7 @@ test('sounds stay in one narrow range, and two never talk over each other', () =
   expect(isHeard(undefined, ACTIVITY.thinking, 0)).toBe(false)
 })
 
-test('each version of the bot has a voice of its own, and so has each of its children', () => {
+test('each version of the bot has a voice of its own, and so has each of its children', SLOW, () => {
   const kids = ['T-1', 'T-2', 'T-3', 'T-4', 'T-5']
   const said = SHAPES.flatMap(([shape]) => [undefined, ...kids].map(child => sayingOf({ shape, child }, { mood: 'done' })!.base64))
   expect(new Set(said).size).toBe(said.length)
@@ -104,7 +107,7 @@ test('each version of the bot has a voice of its own, and so has each of its chi
   expect(Object.keys(SOUNDS).filter(mood => !SOUNDS[mood as 'hop'].asset).join()).toBe(Object.keys(SOUNDS).filter(mood => !(mood in TUNES)).join())
 })
 for (const shape of Object.keys(VOICES) as (keyof typeof VOICES)[])
-  test(`the voice of ${shape} is as loud as the others, does not crack, and is short`, () => {
+  test(`the voice of ${shape} is as loud as the others, does not crack, and is short`, SLOW, () => {
     for (const child of [undefined, 'T-1', 'T-5'])
       for (const tune of [...Object.values(TUNES), ...Object.values(CHILD_TUNES)]) {
         const all = samplesOf({ shape, child }, tune)
@@ -132,7 +135,7 @@ const nodes = (tree: unknown): { type: unknown; props: Record<string, unknown> }
   return [{ type, props }, ...nodes(children ?? props.children)]
 }
 
-test('every component keeps to what VS Code draws, in every look and at both ends of the width', () => {
+test('every component keeps to what VS Code draws, in every look and at both ends of the width', SLOW, () => {
   for (const look of LOOKS)
     for (const [at, width] of [150, 240, 380, 700, 380].entries()) for (const tab of ['forms', 'data', 'code'] as const) {
       const kit = createKit(elements, look, width, { style: Object.values(LAB)[at]!.style })
@@ -358,7 +361,7 @@ test('the dog stands, sits and lies, opens its mouth to bark, and faces you as i
   expect(roaming(276, 0, 'work', false).includes('opacity:1')).toBe(true)
   expect(roaming(276, 0, 'watch').includes('pose-')).toBe(false)
 })
-test('the dog says something else for each mood, as loud as the others, and never for a silent one', () => {
+test('the dog says something else for each mood, as loud as the others, and never for a silent one', SLOW, () => {
   expect(Object.keys(DOG_TUNES).sort().join()).toBe(Object.keys(TUNES).sort().join())
   expect(new Set(Object.values(DOG_TUNES).map(one => JSON.stringify(one))).size).toBe(Object.keys(DOG_TUNES).length)
   for (const child of [undefined, 'T-1', 'T-5'])
@@ -518,7 +521,7 @@ const eachFamily = (look: (drawn: { source: string; height: number; alt: string 
   }
 }
 
-test('every family draws well: its loops close in time order, and it stays within what VS Code allows', () => {
+test('every family draws well: its loops close in time order, and it stays within what VS Code allows', SLOW, () => {
   for (const tasks of [[...WORKERS], ['building'], ['stuck', 'building', 'quiet'], ['finished', 'testing']])
     eachFamily(({ source }, name) => {
       if (/NaN|undefined|Infinity/.test(source)) throw new Error(`${name}: a number is missing`)
@@ -671,7 +674,7 @@ test('a press on the words under a bot is for that bot, also where the parent st
       for (const { id } of kids) for (const off of [-22, 0, 22]) expect(familyAt(o, kids, kind, familyPlace(o, kids, kind, id) + off, 74)).toBe(id)
     }
 })
-test('the words in the garden never touch, however narrow it is', () => {
+test('the words in the garden never touch, however narrow it is', SLOW, () => {
   const tasks = ['building', 'working', 'searching', 'searching', 'searching', 'searching'] as const
   for (let count = 2; count <= 6; count++)
     for (let width = 230; width <= 460; width++) {
