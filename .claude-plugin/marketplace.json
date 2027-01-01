@@ -1,0 +1,14 @@
+{
+  "name": "groot-kit",
+  "description": "A pixel-style design system and UI kit for Claude Code plugins",
+  "owner": {
+    "name": "Ved Prakash"
+  },
+  "plugins": [
+    {
+      "name": "groot-kit",
+      "source": "./",
+      "description": "Shows every component of the Groot kit in a pane: looks, moods and sounds. Type /groot-kit"
+    }
+  ]
+}

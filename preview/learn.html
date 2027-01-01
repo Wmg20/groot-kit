@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a plugin: the Groot guide</title>
+<style>
+:root{color-scheme:dark;{{DARK}};--code:color-mix(in srgb,#000 42%,var(--back))}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;{{LIGHT}};--code:color-mix(in srgb,#fff 72%,var(--back))}}
+:root[data-theme=light]{color-scheme:light;{{LIGHT}};--code:color-mix(in srgb,#fff 72%,var(--back))}
+*{box-sizing:border-box}
+/* Two grounds of their own, apart from the page: a plate for pictures, and a sunken one for code */
+html{--plate:color-mix(in srgb,var(--text) 8%,var(--back));--mono:'JetBrains Mono',Menlo,Monaco,'Courier New',monospace;--raised:color-mix(in srgb,var(--text) 6%,var(--back));background:var(--back);color:var(--text);font:14px/1.8 var(--mono);scroll-padding-top:72px;scrollbar-gutter:stable;overscroll-behavior-y:none}
+body{margin:0;display:grid;grid-template-columns:272px minmax(0,1fr)}
+a{color:var(--id);text-underline-offset:3px}
+a:hover{color:var(--strong)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* The menu: the chapters, and the parts of the one you are in */
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);font-size:12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:20px}
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;margin-bottom:12px;background:var(--back);border-bottom:1px solid var(--line);line-height:1.35}
+.top svg{display:block;width:38px;height:auto}
+.top b{display:block;font-size:13px;color:var(--strong)}
+.top div{flex:1;color:var(--mute)}
+button,input{font:12px/1 var(--mono);color:var(--text);background:var(--back);border:1px solid var(--ring);border-radius:0;height:28px;padding:0 10px}
+button{cursor:pointer}
+button:hover{color:var(--strong);border-color:var(--strong)}
+.light{display:none}
+:root[data-theme=light] .light{display:block}:root[data-theme=light] .dark{display:none}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .light{display:block}:root:not([data-theme=dark]) .dark{display:none}}
+.find{padding:0 14px 12px}
+.find input{width:100%}
+.find p{margin:8px 0 0;color:var(--mute)}
+.find p:empty{display:none}
+aside ol,aside ul{list-style:none;margin:0;padding:0}
+aside a{display:block;padding:5px 14px 5px 46px;color:var(--text);text-decoration:none}
+aside li[data-part]:before{content:attr(data-part);display:block;padding:18px 14px 5px 16px;color:var(--mute)}
+aside li[data-part]:first-child:before{padding-top:4px}
+aside ol>li>a{position:relative}
+aside ol>li>a span{position:absolute;left:14px;width:22px;text-align:right;font-weight:400;color:var(--mute)}
+aside ul{display:none;padding-bottom:6px}
+aside ul a{color:var(--mute)}
+/* The parts of a chapter stand along one line, as the rows in the design system's menu do */
+aside ul a{position:relative;padding:5px 14px 5px 56px}
+aside ul a:after{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:var(--line)}
+aside ul li:has(~li .here) a:after{background:var(--orange)}
+aside ul a.here{color:var(--accent);background:linear-gradient(var(--band),var(--band)) 46px 0/calc(100% - 46px) 100% no-repeat}
+aside ul a.here:after{background:linear-gradient(var(--orange),var(--orange)) 0 0/2px 14px no-repeat var(--line)}
+aside ul a.here:before{content:"";position:absolute;z-index:1;left:27px;top:10px;width:8px;height:8px;background:var(--orange);outline:3px solid var(--back)}
+aside a:hover{color:var(--strong)}
+aside a[aria-current]{color:var(--accent);background:var(--band)}
+aside a[aria-current] span{color:var(--accent)}
+li:has(>a[aria-current])>ul{display:block}
+li[hidden]{display:none}
+
+/* A chapter */
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:20px;height:56px;padding:0 40px;background:var(--back);border-bottom:1px solid var(--line)}
+/* The way to the other page: a frame of whole pixels in our colour, its corners left out, as the bot is drawn */
+.way{display:inline-flex;align-items:center;gap:8px;height:24px;margin:2px 4px;padding:0 12px;font:12px/1 var(--mono);color:var(--accent);background:var(--back);text-decoration:none;box-shadow:0 -2px var(--orange),0 2px var(--orange),-2px 0 var(--orange),2px 0 var(--orange)}
+.way:before{content:">_"}
+.bar .way{color:var(--text);box-shadow:0 -1px var(--ring),0 1px var(--ring),-1px 0 var(--ring),1px 0 var(--ring)}
+.way:hover,.bar .way:hover{color:var(--back);background:var(--orange)}
+main{min-width:0;padding-bottom:96px}
+article{max-width:956px;margin:0 auto;padding:48px 48px 0}
+.js article:not(.on){display:none}
+.at{margin:0;font-size:12px;color:var(--mute)}
+h1,h2,h3{color:var(--strong);line-height:1.3;text-wrap:balance}
+/* Three small sizes. The titles are bold, and nothing else is: the rest of the order comes from space and from a brighter ink */
+h1{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:6px 0 12px}
+.lead{color:var(--mute);margin-bottom:40px}
+h2{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:48px 0 16px;padding-top:36px;border-top:1px solid var(--line)}
+/* The line stands above a section, where the last one ends. Under the title it would part the title from its own text */
+h3{font-size:14px;font-weight:600;margin:32px 0 10px}
+p,ul,ol{margin:0 0 16px}
+/* Words, code and tables share one narrow column. Only pictures are wider: they are what to look at */
+article>:not(.pic,.turn),article>section>:not(.pic),details>*{max-width:680px}
+article ul,article ol{padding-left:24px}
+article li{margin-bottom:6px}
+b,strong{color:var(--strong);font-weight:500}
+code{font:.93em/1.5 var(--mono);color:inherit;background:var(--raised);padding:1px 4px;overflow-wrap:anywhere}
+/* Code: its file above it, its words in the quieter colours of the look, and under it what the numbered lines do */
+.code{position:relative;margin:0 0 24px;background:var(--code);border:1px solid var(--line)}
+.head{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 6px 0 16px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.code button[data-copy]{height:24px;border-color:transparent;background:none;color:var(--mute)}
+.code button[data-copy]:hover{color:var(--strong);border-color:var(--ring)}
+.bare button[data-copy]{position:absolute;top:10px;right:6px;background:var(--code);opacity:0}
+.bare:hover button,.bare button:focus-visible{opacity:1}
+@media(hover:none){.bare button[data-copy]{opacity:1}.bare pre{padding-right:64px}}
+pre{margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 var(--mono)}
+pre code{font:inherit;color:var(--text);background:none;padding:0}
+pre i{font-style:normal}
+pre .note{color:var(--mute)}pre .text{color:var(--go)}pre .word{color:var(--fresh)}pre .call,pre .tag{color:var(--id)}pre .value{color:var(--hold)}
+/* The lines that matter have a number, and the same number says under the code what they do */
+pre span,pre mark{display:block;margin:0 -16px;padding:0 16px;color:inherit;background:none}
+.led span,.led mark{padding-left:44px}
+.led mark{position:relative;background:var(--band)}
+.led mark:before,.notes li:before{position:absolute;left:12px;width:18px;height:18px;font:600 11px/18px var(--mono);text-align:center;color:var(--back);background:var(--orange)}
+.led mark:before{content:attr(data-n);top:2px}
+article .notes{list-style:none;counter-reset:note;margin:0;padding:12px 16px 12px 44px;border-top:1px solid var(--line);background:var(--back);font-size:13px;line-height:1.6}
+.notes li{position:relative;counter-increment:note}
+article .notes li{margin:4px 0}
+.notes li:before{content:counter(note);left:-32px;top:1px}
+.long:not(.all) pre{max-height:460px;overflow:hidden;mask:linear-gradient(#000 70%,transparent)}
+.more-rows{display:block;width:100%;height:34px;border:0;border-top:1px solid var(--line);background:var(--code)}
+/* What to do: the one place in a lesson with our colour */
+.try{max-width:680px;margin-top:56px;padding:22px 26px 10px;border-left:3px solid var(--orange);background:var(--band)}
+.try h2,.more h2{padding:0;border:0}
+.try h2{margin:0 0 8px;font-size:14px;letter-spacing:0}
+.more{margin-top:48px;font-size:13px;color:var(--mute)}
+.more h2{margin:0 0 8px;font-size:13px;letter-spacing:0;color:var(--mute)}
+.more ul{padding-left:20px}.more li{margin-bottom:3px}
+details{max-width:680px;border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{padding:12px 0;font-weight:600;color:var(--strong);cursor:pointer}
+summary:hover{color:var(--accent)}
+details[open]{padding-bottom:20px}
+/* A table is text to read, so it has a frame and a shaded head, and no ground of its own as pictures and code have */
+.wide{overflow-x:auto;margin:0 0 24px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:9px 14px;border-bottom:1px solid var(--line)}
+tr:last-child>td{border-bottom:0}
+th{color:var(--strong);font-weight:600;background:var(--plate)}
+/* Pictures. What is drawn by the kit stands in both colours, and the page shows one */
+.pic{margin:32px 0 40px;padding:28px 28px 14px;background:var(--plate)}
+.pic code{background:var(--back)}
+/* One small thing needs no wide plate */
+.pic:has(>.dark,>.layers,>.nest){max-width:680px}
+figcaption{margin:18px 0 0;color:var(--mute);font-size:12px}
+.node{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--ring);background:var(--back)}
+.node b,.node span{display:block}
+.node span{font-size:12px;color:var(--text)}
+.node.main{border-color:var(--orange)}
+.flow{display:flex;align-items:stretch}
+.to{flex:none;align-self:center;width:28px;height:1px;background:var(--ring);position:relative}
+.to:after,.down:after{content:"";position:absolute;border:5px solid transparent}
+.to:after{right:0;top:-5px;border-left-color:var(--mute);border-right:0}
+.down{display:block;width:1px;height:20px;margin-left:24px;background:var(--ring);position:relative}
+.down:after{left:-5px;bottom:0;border-top-color:var(--mute);border-bottom:0}
+.again{width:fit-content;margin:12px 0 0;padding:4px 12px;background:var(--back);border-left:2px solid var(--orange);font-size:12px}
+.layers{max-width:520px}
+/* The whole system: what happens goes down, and what is kept stands beside it */
+.map{display:grid;grid-template-columns:minmax(0,1fr) 92px 210px}
+.map>*{grid-column:1}
+.band{padding:10px 12px 12px;border:1px solid var(--line);background:color-mix(in srgb,var(--back) 55%,transparent)}
+.band>p,.says,.reads{margin:0;font-size:12px;color:var(--mute)}
+.band>p{margin-bottom:6px}
+.band>div{display:flex;gap:8px}
+.band.main{border-color:var(--orange)}
+.says{display:flex;align-items:center;gap:12px}
+.says .down{flex:none;height:32px}
+.map>.reads{grid-column:2;grid-row:3;align-self:center;text-align:center;line-height:1.35}
+.reads .to{display:block;width:auto;margin:0 6px 10px}
+.both:before{content:"";position:absolute;left:0;top:-5px;border:5px solid transparent;border-right-color:var(--mute);border-left:0}
+.map>.disk{grid-column:3;grid-row:3/8;align-self:start}
+.disk>div{flex-direction:column}
+.stairs>div{width:58%;margin:-1px 0 0 calc(var(--k) * 14%)}
+.talk .who{display:grid;grid-template-columns:repeat(var(--n),1fr);text-align:center;padding-bottom:8px;border-bottom:1px solid var(--ring)}
+.talk{background:repeating-linear-gradient(90deg,transparent 0 calc(50%/var(--n)),var(--line) calc(50%/var(--n)) calc(50%/var(--n) + 1px),transparent calc(50%/var(--n) + 1px) calc(100%/var(--n)))}
+.talk .who,.talk p{background:none}
+.talk .who{background:var(--back);padding-top:8px}
+.talk{background-color:var(--back);border:1px solid var(--line);padding-bottom:10px}
+.talk p{position:relative;max-width:none;margin:0;padding:12px 10px 7px;text-align:center;font-size:12px;line-height:1.35;border-bottom:1px solid var(--mute);text-shadow:0 0 3px var(--back),0 0 3px var(--back),0 0 3px var(--back)}
+.talk .answer{border-bottom-style:dashed}
+.talk p:after{content:"";position:absolute;bottom:-5px;border:5px solid transparent}
+.talk .right:after{right:0;border-left-color:var(--mute);border-right:0}
+.talk .left:after{left:0;border-right-color:var(--mute);border-left:0}
+.talk .self{border:0;padding:12px 4px 2px;color:var(--accent)}.talk .self:after{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 24px;align-items:start}
+.side>div{min-width:0}.side>div>p{width:fit-content;margin:0 0 6px;font-size:12px;color:var(--strong)}
+.wire{margin:0;border:1px solid var(--line);background:var(--code);font-size:12px}.wire div{padding:7px 12px;border-bottom:1px solid var(--line)}.wire div:last-child{border:0}.wire dt{color:var(--strong)}.wire dd{margin:0;color:var(--mute)}
+.pane{border:1px solid var(--line);background:var(--back);font:13px/1.4 system-ui}
+.pane>b{display:block;padding:6px 14px;font:500 12px/1.5 var(--mono);border-bottom:1px solid var(--line)}
+.pane>div{padding:14px;overflow-x:auto}
+.pane.own{color:var(--text)}
+.piece{margin:0;padding:16px;background:var(--plate)}
+.piece>div{max-width:412px;padding:14px 16px;border:1px solid var(--line);background:var(--back);overflow-x:auto}
+.piece+.code{margin-bottom:32px}
+.window,.nest,.bots>div,.waves>div{background:var(--back)}
+.waves>div{padding:10px 12px;border:1px solid var(--line)}
+.window{display:grid;grid-template-columns:110px minmax(0,1fr) 220px;border:1px solid var(--ring);font-size:12px}
+.window>*{padding:12px}.window p{margin:0 0 10px}
+.files{border-right:1px solid var(--line)}.files i{display:block;height:6px;margin-top:10px;background:var(--line)}.files i:nth-child(3){width:70%}
+.window .own{width:fit-content;margin-left:auto;padding:4px 10px;background:var(--raised)}
+.window .line{margin-top:28px;padding:4px 10px;border:1px solid var(--orange)}
+.window .own.box{width:auto;margin:0;padding:8px 10px;background:none;border:1px solid var(--ring);color:var(--mute)}
+.window .pane{margin:0;padding:0;border:0;border-left:1px solid var(--orange)}
+.nest,.nest>div{border:1px solid var(--ring);padding:8px 12px}.nest{max-width:460px;border-color:var(--orange)}.nest>div{margin-top:12px;border-style:dashed}
+.nest p{margin:0;font-size:12px;color:var(--mute)}.ends{display:flex;justify-content:space-between}
+.bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.bots>div{padding:12px 8px;border:1px solid var(--line);text-align:center}.bots img{margin:0 auto}
+.bots b,.bots span{display:block}.bots span{font-size:12px}
+.waves{display:flex;flex-wrap:wrap;gap:28px}.waves svg{display:block;width:180px}.waves p{margin:4px 0 0;font-size:12px}
+@media(max-width:700px){
+  .flow{flex-direction:column}
+  .to{width:1px;height:20px;align-self:flex-start;margin-left:24px}
+  .to:after{right:auto;left:-5px;top:auto;bottom:0;border:5px solid transparent;border-top-color:var(--mute);border-bottom:0}
+  .stairs>div{width:76%;margin-left:calc(var(--k) * 8%)}
+  .map{display:block}.band>div{flex-direction:column}.reads{padding:10px 0}.reads .to{display:none}
+  .pic{padding:14px 12px 12px}.piece{padding:10px}
+  .pane,.piece>div{zoom:.8}.window .pane{zoom:1}
+  .window{grid-template-columns:1fr}.files{display:none}.window .pane{border-left:0;border-top:1px solid var(--orange)}
+}
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:64px;max-width:680px}
+.turn a{display:block;padding:12px 16px;border:1px solid var(--ring);color:var(--strong);text-decoration:none}
+.turn a:first-child{padding-left:0;border-color:transparent;color:var(--text)}
+.turn a:hover{border-color:var(--orange)}.turn a:first-child:hover{border-color:transparent;color:var(--strong)}
+.turn a:last-child{text-align:right}
+.turn small{display:block;color:var(--mute);font-size:12px}
+@media(max-width:860px){
+  body{display:block}
+  aside{position:static;height:auto;max-height:46vh;border-right:0;border-bottom:1px solid var(--line)}
+  article{padding:28px 18px 0}
+  h2{font-size:17px;margin-top:36px;padding-top:28px}.try{padding:18px 16px 6px}
+  .bar{position:static;padding:0 18px}
+  h1{font-size:21px}
+}
+@media print{aside,.bar,.turn,.code button{display:none}body{display:block}.js article:not(.on){display:block}article{break-before:page}}
+</style>
+</head>
+<body>
+<aside>
+<div class="top"><span aria-hidden="true">{{FACES}}</span><div><b>Build a plugin</b>The Groot guide</div></div>
+<div class="find"><input id="find" type="search" placeholder="Find in all chapters" aria-label="Find in all chapters"><p id="found" role="status"></p></div>
+<nav aria-label="Chapters"><ol id="menu">{{MENU}}</ol></nav>
+</aside>
+<main>
+<header class="bar"><button type="button" id="theme">Light</button><a class="way" href="index.html">Design system</a></header>
+{{BODY}}
+</main>
+<script>
+const root = document.documentElement;
+root.classList.add("js");
+const articles = [...document.querySelectorAll("article")];
+const rows = [...document.querySelectorAll("#menu>li")];
+
+// One chapter at a time. A link may name a chapter, or a part of one: "data" or "data--files".
+function show() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const on = articles.find((one) => one.id === id.split("--")[0]) ?? articles[0];
+  for (const one of articles) one.classList.toggle("on", one === on);
+  rows.forEach((row, k) => (articles[k] === on ? row.firstChild.setAttribute("aria-current", "page") : row.firstChild.removeAttribute("aria-current")));
+  const part = id.includes("--") && document.getElementById(id);
+  if (part) part.scrollIntoView(); else scrollTo(0, 0);
+  document.title = `${on.querySelector("h1").textContent}: the Groot guide`;
+  const menu = document.querySelector("aside"), row = rows[articles.indexOf(on)].getBoundingClientRect(), edge = menu.getBoundingClientRect();
+  if (row.bottom > edge.bottom - 24) menu.scrollTop += Math.min(row.bottom - edge.bottom + 24, row.top - edge.top - 80);
+  else if (row.top < edge.top + 72) menu.scrollTop += row.top - edge.top - 80;
+}
+addEventListener("hashchange", show);
+
+// The part that is being read: the last whose heading has passed the upper third, and at the end of the page the last one.
+function follow() {
+  const at = articles.findIndex((one) => one.classList.contains("on"));
+  const heads = [...articles[at].querySelectorAll("h2")];
+  const isEnd = scrollY > 0 && innerHeight + scrollY >= document.body.scrollHeight - 2;
+  const here = isEnd ? heads.length - 1 : heads.findLastIndex((one) => one.getBoundingClientRect().top < innerHeight / 3);
+  [...rows[at].querySelectorAll("ul a")].forEach((link, k) => link.classList.toggle("here", k === here));
+}
+addEventListener("scroll", follow, { passive: true });
+addEventListener("hashchange", follow);
+show();
+follow();
+
+// Finding leaves the chapters that have all the words.
+const texts = articles.map((one) => one.textContent.toLowerCase());
+const find = document.getElementById("find");
+find.addEventListener("input", () => {
+  const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+  let count = 0;
+  rows.forEach((row, k) => { const has = words.every((word) => texts[k].includes(word)); row.hidden = !has; if (has) count++; });
+  document.getElementById("found").textContent = !words.length ? "" : count ? `In ${count} of ${rows.length} chapters` : "In no chapter. Try another word";
+});
+
+for (const long of document.querySelectorAll(".long")) {
+  const open = document.createElement("button");
+  open.type = "button"; open.className = "more-rows"; open.textContent = `Show all ${long.dataset.rows} lines`;
+  open.onclick = () => { long.classList.add("all"); open.remove(); };
+  long.querySelector("pre").after(open);
+}
+
+const theme = document.getElementById("theme");
+const isLight = () => (root.dataset.theme ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")) === "light";
+const name = () => { theme.textContent = isLight() ? "Dark" : "Light"; };
+theme.addEventListener("click", () => { root.dataset.theme = isLight() ? "dark" : "light"; name(); });
+name();
+
+document.addEventListener("click", async (e) => {
+  const button = e.target.closest("[data-copy]");
+  if (!button) return;
+  const said = await navigator.clipboard.writeText(button.closest(".code").querySelector("pre").innerText).then(() => "Copied", () => "Could not copy");
+  button.textContent = said;
+  setTimeout(() => { button.textContent = "Copy"; }, 1500);
+});
+</script>
+</body>
+</html>

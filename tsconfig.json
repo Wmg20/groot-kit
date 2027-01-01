@@ -1,0 +1,28 @@
+{
+  "//": "The types of Claude Code come with the plugin's first start: see KIT.md",
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": [
+      "es2023"
+    ],
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "jsx": "react",
+    "jsxFactory": "h",
+    "jsxFragmentFactory": "Fragment"
+  },
+  "include": [
+    ".claude-plugin/types",
+    "kit",
+    "example",
+    "hooks",
+    "types",
+    "*.test.ts",
+    "example/*.test.ts"
+  ]
+}

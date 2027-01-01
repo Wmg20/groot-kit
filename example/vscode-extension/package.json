@@ -1,0 +1,12 @@
+{
+  "name": "hello-pane",
+  "displayName": "Hello pane",
+  "publisher": "your-name",
+  "version": "0.0.1",
+  "private": true,
+  "engines": { "vscode": "^1.74.0" },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [{ "command": "helloPane.open", "title": "Hello pane: Open" }]
+  }
+}

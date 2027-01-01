@@ -1,0 +1,6 @@
+{
+  "name": "water-counter",
+  "version": "0.1.0",
+  "description": "Counts the glasses of water you drank",
+  "types": "./types/index.d.ts"
+}

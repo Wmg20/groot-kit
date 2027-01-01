@@ -1,0 +1,60 @@
+# Groot Kit
+
+A pixel-style design system, a UI kit and a beginner's guide for building Claude Code plugins that draw their own panes.
+
+- **The kit:** buttons, rows, tables, charts, forms, tabs and a small animated bot, in twelve colour themes.
+- **The guide:** 17 chapters, from "what is a plugin" to tests and sharing. You don't need to have built one before.
+- **The examples:** a water counter, a pane that checks whether a website is up, and a tiny VS Code extension.
+
+## Have a look
+
+Download this repository and open these two files in your browser. They work without a server:
+
+- `index.html` shows every component, with its code
+- `learn.html` is the guide
+
+## Try it in Claude Code
+
+```sh
+claude plugin marketplace add Wmg20/groot-kit
+claude plugin install groot-kit@groot-kit
+```
+
+Start a new chat in VS Code or the desktop app, and type `/groot-kit`. The terminal can't show it, because it has no pictures.
+
+## Build your own plugin
+
+Copy the `kit` and `sounds` folders into your plugin. A plugin can only use code from its own folder, so the kit is made to be copied.
+
+```tsx
+import { createKit, lookOf, paneWidth } from "../kit";
+
+const kit = createKit($.ui.resolve(e), lookOf("airy"), paneWidth(e.props.bodyColumns));
+
+return kit.sheet([
+  kit.tag("Now"),
+  kit.row({ key: "a1", id: "A-1", name: "Fix the check", state: "broken", line: "One test fails", isOwn: true, onPress }),
+]);
+```
+
+New to this? Start with chapter 3 of the guide: it builds a whole plugin, step by step. Know your way around? [KIT.md](KIT.md) has everything the kit can do, and [VSCODE.md](VSCODE.md) has the limits.
+
+## Work on the kit
+
+You need [Bun](https://bun.sh) to build the two pages, and the `claude` command for the tests.
+
+```sh
+bun preview/build.mjs     # builds index.html and learn.html
+claude plugin validate .
+claude plugin test .
+```
+
+It was made with Claude Code 2.1.358. Plugins that draw are still new, so a later version may need changes here.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and share it, also in paid work. Keep the copyright notice with it.
+
+## Not official
+
+This is a personal project. It has no connection to Anthropic, Marvel or Disney, and none of them has approved it. Claude is a trademark of Anthropic.

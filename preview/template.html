@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groot design system</title>
+<style>
+*{box-sizing:border-box}
+html{background:var(--back);color:var(--text);font:13px/1.6 var(--mono);scroll-padding-top:80px;scrollbar-gutter:stable;overscroll-behavior-y:none;--wide:1760px;--top:56px;--control:28px;--mark:var(--band);--mono:'JetBrains Mono',Menlo,Monaco,'Courier New',monospace;--raised:color-mix(in srgb,var(--text) 6%,var(--back));--plate:color-mix(in srgb,var(--text) 8%,var(--back));--dots:radial-gradient(color-mix(in srgb,var(--text) 16%,transparent) 1px,transparent 1px) 0 0/16px 16px}
+body{margin:0;display:grid;grid-template-columns:216px minmax(0,1fr)}
+h1{margin:0}
+h2{font-size:20px;line-height:1.3;font-weight:600;color:var(--strong);margin:0}
+h3{font-size:14px;font-weight:600;color:var(--strong);margin:0}
+h4{font:600 13px/1.4 var(--mono);color:var(--strong);margin:0}
+p{margin:4px 0 0;max-width:68ch}
+ul{list-style:none;margin:0;padding:0}
+code,small{font:12px/1.5 var(--mono);color:var(--mute)}
+b{color:var(--strong);font-weight:600}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* The menu, made like Groot's own panel: the bot and its name, sections with a count, and rows; the sign and the band are on the one you are at */
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:20px}
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;height:var(--top);padding:0 10px 0 14px;background:var(--back);border-bottom:1px solid var(--line)}
+#mark{flex:none;width:38px}
+.name{flex:1;margin:0;font-size:12px;line-height:1.35;color:var(--mute)}
+h1{font:600 13px/1.35 var(--mono);color:var(--strong)}
+.icon{flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;color:var(--mute);background:none;border:0;cursor:pointer}
+.icon:hover{color:var(--strong)}
+/* A group's name folds its rows away. Only where you are has the bot's colour: the group and the row. The one you are in opens by itself */
+.group{padding:4px 10px 0}
+.group:first-of-type{padding-top:12px}
+.fold{position:relative;display:flex;align-items:center;width:100%;height:30px;padding:0 8px 0 26px;font:600 12px/1 var(--mono);color:var(--strong);background:none;border:0;cursor:pointer}
+.fold:hover:before{color:var(--strong)}
+.group:has(a[aria-current=true])>.fold,nav .group a[aria-current=true]{color:var(--accent)}
+.fold:before{position:absolute;left:8px;color:var(--mute)}
+.fold[aria-expanded=true]:before{transform:rotate(90deg)}
+.fold .count{margin-left:auto}
+.group>a{padding:6px 8px 6px 26px;font-weight:600;color:var(--strong)}
+.rows{padding-bottom:8px}
+/* Its rows stand along one line. It is filled down to the one you are at, which has the only mark */
+.rows a{padding:5px 8px 5px 38px}
+.rows a:after{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--line)}
+.rows a:has(~a[aria-current=true]):after{background:var(--orange)}
+nav .rows a[aria-current=true]{background:linear-gradient(var(--mark),var(--mark)) 28px 0/calc(100% - 28px) 100% no-repeat}
+nav .rows a[aria-current=true]:after{background:linear-gradient(var(--orange),var(--orange)) 0 0/2px 14px no-repeat var(--line)}
+nav .rows a[aria-current=true]:before{content:"";z-index:1;left:10px;top:10px;width:8px;height:8px;background:var(--orange);outline:3px solid var(--back)}
+@media(min-width:801px){
+  html:not([data-menu-hidden]) .fold[aria-expanded=false]+.rows{display:none}
+  .group:has(a[aria-current=true])>.fold[aria-expanded=false]{background:var(--mark)}
+}
+.count{margin-left:8px;font-weight:400;font-size:12px;color:var(--mute)}
+nav a{position:relative;display:block;padding:4px 8px 4px 26px;font-size:12px;text-decoration:none;color:var(--text)}
+nav a:hover{color:var(--strong)}
+nav a[aria-current=true]{color:var(--strong);font-weight:600;background:var(--mark)}
+nav a[aria-current=true]:before{content:">";position:absolute;left:9px;color:var(--accent)}
+/* Put away, each row is a block, as a row's progress is in the panel */
+@media(min-width:801px){
+  [data-menu-hidden] body{grid-template-columns:56px minmax(0,1fr)}
+  [data-menu-hidden] .top{justify-content:center;padding:0}
+  [data-menu-hidden] nav :is(#mark,.name,.fold){display:none}
+  [data-menu-hidden] .rows{padding:0}
+  [data-menu-hidden] .rows a:after{display:none}
+  [data-menu-hidden] nav .rows a[aria-current=true]{background:none}
+  [data-menu-hidden] #fold-menu:before{transform:none}
+  [data-menu-hidden] .group{padding:12px 0 0}
+  [data-menu-hidden] nav a{height:20px;padding:0;font-size:0;background:none}
+  [data-menu-hidden] nav a:before,[data-menu-hidden] nav .rows a[aria-current=true]:before,[data-menu-hidden] nav a[aria-current=true]:before{content:"";position:absolute;left:23px;top:5px;width:10px;height:10px;border:0;outline:0;background:var(--line)}
+  [data-menu-hidden] nav a:hover:before{background:var(--mute)}
+  [data-menu-hidden] nav .group a[aria-current=true]:before{background:var(--orange)}
+}
+
+/* What is pressed or chosen, as the kit draws it: one height, square, the accent on the edge of what is in use */
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button,.do,select{height:var(--control);font:12px/1 var(--mono);color:var(--text);background:var(--back);border:1px solid var(--ring);border-radius:0;padding:0 10px;cursor:pointer}
+.pick button:hover,.do:hover,select:hover{border-color:var(--strong);color:var(--strong)}
+.pick button[aria-pressed=true]{border-color:var(--orange);color:var(--strong)}
+.moods.voices{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.says{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+/* The way to the other page: a frame of whole pixels in our colour, its corners left out, as the bot is drawn */
+.way{display:inline-flex;align-items:center;gap:8px;height:24px;margin:2px 4px;padding:0 12px;font:600 12px/1 var(--mono);color:var(--accent);background:var(--back);text-decoration:none;box-shadow:0 -2px var(--orange),0 2px var(--orange),-2px 0 var(--orange),2px 0 var(--orange)}
+.way:before{content:">_"}
+.way:hover{color:var(--back);background:var(--orange)}
+a.do{text-decoration:none}.whole{margin:12px 0 0}
+.docs{border-top:1px solid var(--line)}
+.docs a{display:grid;grid-template-columns:28px minmax(0,.42fr) minmax(0,1fr);column-gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.docs a:hover{background:var(--raised)}.docs a:hover b{text-decoration:underline;text-underline-offset:3px}
+.docs .sign{color:var(--mute);text-align:right}
+#docs .block:first-child{margin-top:0}
+@media(max-width:700px){.docs a{grid-template-columns:28px minmax(0,1fr)}.docs a>:last-child{grid-column:2}}
+.do{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+/* The kit's own icons, in the colour of the words beside them */
+[data-icon]:before{content:"";flex:none;width:12px;height:12px;background:currentColor;mask:var(--icon) center/auto no-repeat}
+[data-icon=play]{--icon:var(--i-play)}[data-icon=pause]{--icon:var(--i-pause)}[data-icon=note]{--icon:var(--i-note)}
+#fold-menu:before{transform:rotate(180deg)}
+/* The switch */
+input[type=checkbox]{appearance:none;position:relative;width:32px;height:16px;margin:0;border:1px solid var(--ring);background:var(--back);cursor:pointer}
+input[type=checkbox]:before{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;background:var(--mute)}
+input[type=checkbox]:checked{border-color:var(--orange);background:var(--orange)}
+input[type=checkbox]:checked:before{left:18px;background:var(--back)}
+label:has(input){color:var(--mute)}label:has(input:checked){color:var(--strong)}
+/* The list of a select, where the browser lets it be drawn; elsewhere it is the browser's */
+select{appearance:none;color:var(--strong);padding-right:26px;background:var(--i-down) right 9px center/auto no-repeat var(--back)}
+@supports(appearance:base-select){
+  select,::picker(select){appearance:base-select}
+  select{display:inline-flex;align-items:center;min-width:112px}
+  select::picker-icon{display:none}
+  ::picker(select){margin-top:4px;padding:4px;color:var(--text);background:var(--back);border:1px solid var(--ring);border-radius:0;box-shadow:none}
+  option{min-height:0;padding:5px 10px 5px 6px;font:12px/1.4 var(--mono);gap:6px}
+  option:hover,option:focus{color:var(--strong);background:var(--raised);outline:0}
+  option:checked{color:var(--strong);font-weight:600;background:var(--mark)}
+  option::checkmark{content:">";width:10px;color:var(--accent)}
+}
+
+/* How the page is shown stays in reach */
+.bar{position:sticky;top:0;z-index:2;background:var(--back);min-height:var(--top);padding:8px max(40px,(100% - var(--wide))/2 + 40px);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 24px;font-size:12px}
+.bar label{display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* Sections */
+main{min-width:0}
+/* The hero, the bar and the sections share one width and one left edge */
+.page{container:page/inline-size;max-width:var(--wide);margin:0 auto;padding:0 40px 96px}
+#guide{display:contents}
+.page>section,#guide>section{margin-top:64px;padding:32px 0 0;border-top:1px solid var(--line)}
+.page>section>header,#guide>section>header{margin-bottom:24px}
+.block{margin-top:40px}
+.block>h3+p{margin-bottom:0}
+.block>*:last-child{margin-top:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}
+/* The overview: Groot in the chat window, where VS Code puts it: a column of the chat window, or one line above the message box.
+   It fills the page below the bar, so that what comes next waits for a scroll; its window gives way where the page is short */
+.hero{container:hero/inline-size;position:relative;overflow:clip;isolation:isolate;--gap:40px;--panel:409px;--slide:.55s cubic-bezier(.3,.9,.3,1)}
+.stand{display:grid;align-content:center;min-height:calc(100svh - var(--top));max-width:var(--wide);margin:0 auto;padding:36px var(--gap) 48px}
+.hero h2{font-size:clamp(24px,3.1cqw,34px);line-height:1.25;letter-spacing:-.03em;text-wrap:balance}
+.stand>header p{margin-top:12px;max-width:68ch}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:20px}
+
+/* As large as its place and the height of the page allow; the bot stands on its edge */
+.window{position:relative;justify-self:center;margin-top:60px;width:min(100%,1180px)}
+#perch{position:absolute;z-index:1;left:0;right:0;bottom:100%;pointer-events:none}
+#perch img{width:100%!important;image-rendering:pixelated}
+.screen{display:grid;grid-template-rows:30px minmax(0,1fr);width:100%;aspect-ratio:16/10;min-height:370px;max-height:calc(100svh - 358px);border:1px solid var(--ring)}
+.title{display:flex;align-items:center;padding:0 14px;font-size:12px;color:var(--mute);background:var(--raised);border-bottom:1px solid var(--line)}
+.title span{display:flex;gap:6px;margin-left:auto}.title i{width:8px;height:8px;border:1px solid var(--ring)}
+.inside{container-type:size;position:relative;overflow:hidden}
+.chat{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 24px;transition:right var(--slide)}
+#talk{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:20px;position:relative;transition:transform var(--slide)}
+#talk:before{content:"";position:absolute;inset:0 0 auto;height:56px;background:linear-gradient(var(--back),transparent)}
+/* As wide as they are beside the open panel, so that no line breaks anew when it opens */
+#talk p{margin:0;max-width:min(60ch,100cqw - var(--panel) - 48px);flex:none}
+#talk .new{animation:come .35s backwards}
+#talk .new+.new{animation-delay:.12s}
+#talk .own{align-self:flex-end;background:var(--raised);padding:8px 12px;color:var(--strong)}
+#closed{width:calc(100cqw - 48px);min-height:58px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:transform var(--slide),opacity .3s,visibility .3s}
+.ask{margin-top:10px;border:1px solid var(--ring);padding:10px 12px 30px;color:var(--mute);font-size:13px}
+.panel{position:absolute;top:0;right:0;bottom:0;width:var(--panel);display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--back);transform:translateX(100%);visibility:hidden;transition:transform var(--slide),visibility .55s}
+.panel header{flex:none;display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 10px 0 14px;border-bottom:1px solid var(--line);color:var(--strong);font-weight:600}
+.panel header button{font:15px/1 var(--mono);width:22px;height:22px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer}
+.panel header button:hover{background:var(--raised);color:var(--strong)}
+#pane{flex:1;min-height:0;overflow:auto}
+[data-open=true] .panel{transform:none;visibility:visible;transition:transform var(--slide)}
+[data-open=true] .chat{right:var(--panel)}
+[data-open=true] #closed{transform:translateY(24px);opacity:0;visibility:hidden}
+[data-open=true] #talk{transform:translateY(54px)}
+.page.after{padding-top:8px;padding-bottom:0}
+
+/* It comes in once */
+@keyframes come{from{opacity:0;transform:translateY(8px)}}
+@keyframes land{0%{opacity:0;transform:translateY(-24px)}55%{opacity:1;transform:none}70%{transform:scale(1.05,.88)}85%{transform:translateY(-5px)}100%{transform:none}}
+.stand>header>*{animation:come .5s backwards}
+.stand>header>:nth-child(2){animation-delay:.08s}.stand>header>:nth-child(3){animation-delay:.16s}
+.window{animation:come .5s .24s backwards}
+#perch{transform-origin:50% 100%;animation:land .7s ease-in .7s backwards}
+
+/* Room for the words beside it: then the window has the whole height */
+@container hero (min-width:1180px){
+  .stand{grid-template-columns:minmax(290px,.34fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:0}
+  .hero h2{font-size:clamp(28px,2.4cqw,38px)}
+  .controls{flex-direction:column;align-items:stretch;gap:14px;margin-top:28px}
+  .controls .pick{display:grid;grid-template-columns:1fr 1fr}
+  .controls .do{justify-self:start;align-self:start}
+  /* Above it the bot, 100px, and room for its drop */
+  .window{margin-top:128px;width:min(100%,1240px,max(800px,(100svh - 232px)*1.6))}
+  .screen{max-height:calc(100svh - 232px)}
+}
+@container hero (min-width:1180px) and (max-width:1330px){.stand{gap:44px;grid-template-columns:290px minmax(0,1fr)}}
+/* Too narrow for both: the panel goes below the chat, as in VS Code */
+@container hero (max-width:860px){
+  .screen{aspect-ratio:auto;height:810px;max-height:none}
+  .panel{top:auto;left:0;width:auto;height:60%;border-left:0;border-top:1px solid var(--line);transform:translateY(100%)}
+  .chat{transition:bottom var(--slide)}
+  [data-open=true] .chat{right:0;bottom:60%}
+  #talk p{max-width:min(60ch,100%)}
+}
+@container hero (max-width:560px){.chat{padding:16px}#closed{width:calc(100cqw - 32px)}}
+@media(prefers-reduced-motion:reduce){.hero *,.hero{animation:none!important;transition:none!important}}
+
+.swatches li{display:grid;grid-template-columns:32px 64px minmax(0,1fr) 64px 48px;gap:12px;align-items:center;padding:5px 0}
+.swatches i{width:32px;height:20px;border:1px solid var(--line)}
+.swatches b,#states b,#effects b,.name{font:600 12px/1.5 var(--mono)}
+.swatches em{font:12px/1.5 var(--mono);color:var(--mute);text-align:right}
+#states li{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:5px 0}
+#states span{font:12px/1.5 var(--mono);color:var(--mute)}
+#sizes li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
+#sizes li span{font-family:var(--mono);color:var(--strong)}
+#sizes li small{grid-column:1/-1}
+#icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#icons li{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:10px;height:88px;padding:14px 4px 8px;background:var(--raised)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td{padding:7px 16px 7px 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+td:first-child{font:600 12px/1.6 var(--mono);color:var(--strong)}
+td:nth-child(-n+2){white-space:nowrap}
+td:last-child{width:100%;padding-right:0}
+
+/* A component: what it is for, how it looks, how it is called */
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:20px}
+.pieces article{min-width:0;display:flex;flex-direction:column;border:1px solid var(--line)}
+.pieces article>header{padding:14px 16px 12px}
+.pieces p{font-size:12px;margin-top:2px}
+.pieces article,.large{background:var(--plate)}details>pre{background:var(--code);border-top:1px solid var(--line);padding-top:12px}
+.stage{flex:1;background:var(--back);padding:18px 16px;border-top:1px solid var(--line);overflow-x:auto}
+.pieces details,.large details{border-top:1px solid var(--line);background:var(--raised)}
+summary{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:12px;color:var(--mute);cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open] summary:before{transform:rotate(90deg)}
+summary:hover{color:var(--strong)}
+/* The small bots: one, large, and which it is */
+.large{border:1px solid var(--line);margin-top:20px}
+.large>header{padding:14px 16px;display:grid;gap:10px}
+.large p{font-size:12px;margin:0}
+.large .stage{display:flex;align-items:center;padding:20px 24px}
+.large .stage>*{zoom:2}
+#head{min-height:348px}#line{min-height:156px}
+button[data-move]{background:none;border:0;padding:0;cursor:pointer;color:inherit}
+pre{margin:0;padding:0 16px 12px;font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(176px,(100% - 12px)/2),1fr));gap:12px}
+.moods img{max-width:100%}
+.moods li{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid var(--line);padding:12px 12px 14px}
+.moods span{font-size:12px;margin:6px 0 12px;flex:1}
+.lab{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr));gap:24px 12px}.lab article{max-width:325px}.lab p{font-size:12px;min-height:3.2em;margin-bottom:8px}
+#effects li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#effects span{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 16px}
+#effects i{font:12px/1.5 var(--mono);color:var(--mute);display:inline-flex;gap:8px;align-items:center}
+.rules{counter-reset:rule;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 40px}
+.rules h4{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rules ul{display:grid;gap:12px;margin-top:12px}
+.rules li{counter-increment:rule;display:grid;grid-template-columns:28px minmax(0,1fr);font-size:12px}
+.rules li:before{content:counter(rule);font:12px/1.7 var(--mono);color:var(--mute)}
+.rules b{display:block}
+
+/* The guide: code to copy, facts in a table, and steps with an arrow between them */
+#guide .block>*{margin-top:16px}#guide .block>h3{margin-top:0}#guide .block>h3+p{margin-top:4px}
+#guide>section>*+*{margin-top:24px}#guide>section>header+*{margin-top:0}#guide>section>.block{margin-top:40px}
+.sample{border:1px solid var(--line);min-width:0;background:var(--code)}
+.sample>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);background:var(--plate);font-size:12px}
+.sample>header b{overflow-wrap:anywhere}
+.sample pre{padding:14px 16px;max-height:460px;overflow:auto;white-space:pre;overflow-wrap:normal;color:var(--text)}
+.wide{overflow-x:auto}
+.facts th{text-align:left;font-weight:400;color:var(--mute);padding:0 16px 7px 0;border-bottom:1px solid var(--ring)}
+.facts td,.facts td:nth-child(-n+2){white-space:normal;min-width:104px}.facts td:last-child{width:auto}#guide :is(.facts,.points,.flow,p) code{color:inherit}
+.points{display:grid;gap:8px;max-width:76ch}
+.points li{position:relative;padding-left:20px;font-size:12px;line-height:1.6}.points li:before{content:">";position:absolute;left:0;color:var(--accent)}
+.flow{margin:0;padding:20px 20px 14px;border:1px solid var(--line);background:var(--dots),var(--plate)}.flow li{background:var(--back)}.flow ol{list-style:none;margin:0;padding:0;display:flex;gap:28px}
+.flow li{flex:1;min-width:0;position:relative;padding:12px 14px;border:1px solid var(--ring);font-size:12px}
+.flow li b{display:block}.flow li+li:before{content:">";position:absolute;left:-19px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;color:var(--accent)}
+.flow figcaption{margin-top:10px;font-size:12px;color:var(--mute)}
+@container page (max-width:760px){.flow ol{flex-direction:column}.flow li+li:before{left:14px;top:-15px;transform:translateY(-50%) rotate(90deg)}}
+
+/* Wide: the hero's two columns go on down the page. What a section is called stays in sight beside it */
+@container page (min-width:1300px){
+  .page>section,#guide>section,.after>.block{display:grid;grid-template-columns:minmax(290px,.34fr) minmax(0,1fr);column-gap:56px}
+  :is(.page,#guide)>section>*{grid-column:2;min-width:0}
+  :is(.page,#guide)>section>header{grid-column:1;grid-row:1/span 9;position:sticky;top:84px;align-self:start;margin:0}
+  .after>.block>.rules{grid-column:2;grid-row:1/span 3;margin-top:0}
+}
+@container page (max-width:860px){
+  .two,.rules{grid-template-columns:minmax(0,1fr);gap:40px}
+  .pieces{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
+  .pieces article>header,.large>header{padding:14px 12px 12px}summary{padding:8px 12px}.stage,.large .stage{padding:18px 12px}
+  .large .stage>*{zoom:1}
+  #head{min-height:210px}#line{min-height:112px}
+}
+@container page (max-width:480px){
+  .moods li{padding:12px 6px 14px}
+  .swatches li{grid-template-columns:32px 64px minmax(0,1fr) 48px;gap:0 12px}
+  .swatches i{grid-row:1/span 2}.swatches b{grid-row:1/span 2}
+  .swatches span{grid-column:3}.swatches code{grid-column:3;grid-row:2}.swatches em{grid-column:4;grid-row:1}
+}
+@media(max-width:800px){
+  html{scroll-padding-top:64px}
+  body{display:block}
+  nav{z-index:3;height:auto;scrollbar-width:none;display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:var(--back);border-right:0;border-bottom:1px solid var(--line)}
+  .top,.fold,.rows a:after{display:none}
+  .group,.rows{display:contents}
+  nav a,.group>a,.rows a{flex:none;padding:5px 8px;white-space:nowrap}
+  nav a[aria-current=true],.rows a[aria-current=true]{padding-left:22px}nav a[aria-current=true]:before{left:7px}
+  nav .rows a[aria-current=true]{background:var(--mark)}nav .rows a[aria-current=true]:before{left:8px;top:11px;outline:0}
+  .bar{position:static;justify-content:flex-start}
+  .bar,.page{padding-left:16px;padding-right:16px}
+  .hero{--gap:16px}
+  .stand{padding-bottom:32px}
+}
+</style>
+</head>
+<body>
+<nav id="menu" aria-label="Sections"><div class="top"><span id="mark" aria-hidden="true"></span><div class="name"><h1>Groot</h1>Design system</div><button class="icon" id="fold-menu" data-icon="play" aria-controls="menu"></button></div></nav>
+<main>
+<div class="bar">
+<label><input type="checkbox" id="motion-on"> Play the samples</label>
+<label>Bot <select id="shapes"></select></label>
+<label>Look <select id="looks"></select></label>
+<a class="way" href="learn.html">Documentation</a>
+</div>
+<section id="overview">
+<div class="hero" id="hero">
+<div class="stand">
+<header><h2>Groot tells you when a task needs you.</h2>
+<p>A small bot inside your Groot Code chat. Open, it lists every task beside the messages. Collapsed, it is one line above the message box.</p>
+<div class="controls">
+<div class="pick both" id="state" role="group" aria-label="The plugin"></div>
+<div class="pick" id="scenes" role="group" aria-label="How things stand"></div>
+<button class="do" id="hold"></button>
+</div></header>
+<div class="window">
+<div id="perch" aria-hidden="true"></div>
+<div class="screen">
+<div class="title" aria-hidden="true">Groot Code<span><i></i><i></i><i></i></span></div>
+<div class="inside">
+<div class="chat"><div id="talk"></div><div id="closed"></div><div class="ask" aria-hidden="true">Ask Groot</div></div>
+<div class="panel" id="panel"><header>Groot<button id="shut" aria-label="Collapse Groot">&times;</button></header><div id="pane"></div></div>
+</div></div>
+</div>
+</div>
+</div>
+<div class="page after">
+<div class="block"><h3>Rules</h3><p>KIT.md has them all; WRITING.md has the words.</p>
+<div class="rules">
+<div><h4>Look</h4><ul>
+<li><span><b>One accent.</b> Orange is for the bot, what is on, and what needs the user. Nothing else.</span></li>
+<li><span><b>One focus.</b> At most one row is bold and in full.</span></li>
+<li><span><b>Colour never speaks alone.</b> A state has its word beside it.</span></li>
+<li><span><b>Flat and square.</b> No shadows, no gradients, no round corners.</span></li>
+</ul></div>
+<div><h4>News and sound</h4><ul>
+<li><span><b>An error stays.</b> It says what happened, why, and what to do, where it happened.</span></li>
+<li><span><b>Sound is news.</b> Only what the user would want to hear about; a press has the soft click. Always give a switch for it.</span></li>
+<li><span><b>Silence is a choice.</b> What comes with every turn has no sound, and never two at once.</span></li>
+<li><span><b>Stronger wins.</b> A merge is not cut short by a press.</span></li>
+</ul></div>
+<div><h4>Motion</h4><ul>
+<li><span><b>Crouch before a jump.</b> A move that has weight starts the other way, hangs at the top and gives way as it lands.</span></li>
+<li><span><b>A still bot still speaks.</b> Every pose reads without its motion; give a switch for that too.</span></li>
+<li><span><b>Move without drawing again.</b> Motion is CSS inside a drawing, and its first frame reads on its own.</span></li>
+</ul></div>
+</div></div>
+</div>
+</section>
+
+<div class="page">
+<section id="colour">
+<header><h2>Colour</h2><p>Components name a role, never a hex, so every look works.</p></header>
+<div class="two">
+<div><h3>Words and marks</h3><p>The figure is the contrast on the sheet. Words need 4.5.</p><ul class="swatches" id="inks" style="margin-top:16px"></ul></div>
+<div><h3>Grounds and accent</h3><p>What lies behind the words, and the bot's own colour.</p><ul class="swatches" id="grounds" style="margin-top:16px"></ul>
+<div class="block"><h3>States</h3><p>Always the same word and colour. What asks for a decision has a shape too.</p><ul id="states"></ul></div></div>
+</div>
+</section>
+
+<section id="type">
+<header><h2>Type and icons</h2><p>One font in four sizes, and icons in whole square pixels like the bot. Codes are links, and VS Code sets their size.</p></header>
+<div class="two">
+<div><h3>Font</h3><p><code id="font"></code></p><ul id="sizes" style="margin-top:8px"></ul></div>
+<div><h3>Icons</h3><p>By name: <code>kit.icon("tick")</code></p><ul id="icons" style="margin-top:16px"></ul></div>
+</div>
+</section>
+
+<section id="space-size">
+<header><h2>Space and size</h2><p>Space counts in letters and lines of the chat font, as a Box takes them. Sizes are fixed, in pixels.</p></header>
+<div class="two"><div><h3>Space</h3><table id="space" style="margin-top:8px"></table></div><div><h3>Size</h3><table id="parts" style="margin-top:8px"></table></div></div>
+</section>
+
+<section id="components">
+<header><h2>Components</h2><p>Made with <code>createKit($.ui.resolve(e), look, width)</code>. Each shows what it is for, how it looks, and how it is called.</p></header>
+<div id="c-small-bots"><h3>Small bots</h3><p>One for each agent at work, with the bot as their parent. Press one and it says what it does, waits for or needs.</p>
+<div class="pick" id="crews" role="group" aria-label="Who is at work" style="margin-top:16px"></div>
+<div class="large"><header><h4>At the top of the open panel</h4><div class="pick" id="heads" role="group" aria-label="Header"></div><p id="head-about"></p></header><div class="stage" id="head"></div><details><summary data-icon="play">Show code</summary><pre id="head-code"></pre></details></div>
+<div class="large"><header><h4>On the collapsed line</h4><div class="pick" id="lines" role="group" aria-label="Collapsed line"></div><p id="line-about"></p></header><div class="stage" id="line"></div><details><summary data-icon="play">Show code</summary><pre id="line-code"></pre></details></div>
+</div>
+<div class="block" id="c-team"><h3>The team</h3><p>The agents that can be asked, also while none works. What each wears and holds says who it is; how it moves says how it stands with it.</p>
+<div class="pick" id="acts" role="group" aria-label="What happens" style="margin-top:16px"></div>
+<div class="large"><header><h4>In the panel</h4></header><div class="stage" id="team"></div><details><summary data-icon="play">Show code</summary><pre>kit.team("team", [{ id: "planner", name: "Planner", said: "Planning", act: "work" }, …], "Ask", onAsk)</pre></details></div>
+<h4 style="margin-top:16px">Their little plays</h4><p>Press one to see it above. Each answers something that really happened. While something needs you, none is given.</p>
+<div class="pick" id="plays" role="group" aria-label="Little plays" style="margin-top:12px"></div>
+<ul id="cast" style="margin-top:16px"></ul>
+</div>
+<div id="pieces"></div>
+</section>
+
+<section id="bot">
+<header><h2>The bot</h2><p>One mood for each thing an agent does, so that a glance is enough. Press one to see it move.</p></header>
+<h3>What the agent is doing</h3><ul class="moods" id="activity" style="margin-top:16px"></ul>
+<div class="block"><h3>Moods for a moment</h3><p>They answer a press or tell news, then pass.</p><ul class="moods" id="moods"></ul></div>
+<div class="block"><h3>Moods that stay</h3><p>They say how things stand.</p><ul class="moods" id="standing"></ul></div>
+</section>
+
+<section id="sound">
+<header><h2>Sound</h2><p>Each version of the bot has a voice, and its children have the same one, higher and quicker, each at its own pitch. A mood has at most one sound; its tier says how loud.</p></header>
+<h3>Voices</h3><p>What you hear on this page. Groot has the same choice in its Settings, under Bot.</p><div class="pick" id="voice" role="group" aria-label="What is heard" style="margin-top:12px"></div>
+<ul class="moods voices" id="voices" style="margin-top:16px"></ul>
+<div class="block two"><div><h3>Loudness</h3><table id="tiers" style="margin-top:8px"></table></div><div><h3>How long a moment lasts</h3><table id="moments" style="margin-top:8px"></table></div></div>
+</section>
+
+<section id="motion">
+<header><h2>Motion</h2><p>Styles to compare, and every effect on its own. <button class="do" data-icon="play" data-replay>Play the lab</button></p></header>
+<h3>The lab</h3><p>The same few things in five styles.</p><div class="lab" id="lab" style="margin-top:16px"></div>
+<div class="block"><h3>Effects</h3><p>Each moment has a few to choose from, or none. Press one to play it. <code>style: { motion: { use: { enter: "rise" } } }</code></p><ul id="effects"></ul></div>
+</section>
+
+<section id="docs"></section>
+
+<div id="guide"></div>
+
+<section id="vscode">
+<header><h2>VS Code limits</h2><p>A pane is a tree that VS Code draws, not a web page. VSCODE.md has the rest.</p></header>
+<table id="limits"></table>
+</section>
+
+</div>
+</main>
+<script>/*CODE*/</script>
+</body>
+</html>
