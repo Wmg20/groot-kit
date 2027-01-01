@@ -115,6 +115,12 @@ test("update says why it can't", (t) => {
   assert.equal(status, 1);
   assert.match(said, /can't be read/);
 });
+test("the version is the same everywhere, and the changelog begins with it", () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const { version } = JSON.parse(read("package.json"));
+  assert.equal(JSON.parse(read(".claude-plugin/plugin.json")).version, version);
+  assert.equal(/^## (\S+)/m.exec(read("CHANGELOG.md"))?.[1], version);
+});
 test("help, version, and what it does not know", (t) => {
   const { run } = place(t);
   for (const args of [[], ["help"], ["--help"], ["create", "--help"]]) assert.match(run(...args).said, /grootkit create <name>/);

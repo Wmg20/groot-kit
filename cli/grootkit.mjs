@@ -113,6 +113,7 @@ function update(folder = ".", isForced) {
   copy(files, to);
   record(files, to);
   console.log(`Kit ${was.version} -> ${VERSION}: ${fresh.length} ${fresh.length === 1 ? "file" : "files"} new or changed, ${gone.length} removed.${changed.length ? `\nYour own versions:\n${changed.map((path) => `  ${path}.old`).join("\n")}` : ""}
+What is new: https://github.com/Wmg20/groot-kit/blob/main/CHANGELOG.md
 Now check your plugin: claude plugin test ${relative(process.cwd(), to) || "."}`);
 }
 

@@ -1,6 +1,12 @@
 # Groot Kit
 
+[![check](https://github.com/Wmg20/groot-kit/actions/workflows/check.yml/badge.svg)](https://github.com/Wmg20/groot-kit/actions/workflows/check.yml)
+
 A pixel-style design system, a UI kit and a beginner's guide for building Claude Code plugins that draw their own panes.
+
+![A chat with a small orange bot on top. It tells that a task needs an answer, and a panel opens beside the chat with the list of tasks. When the work is done, the bot puts up a green flag.](media/demo.webp)
+
+*The demo on the website: a task panel, drawn with the kit.*
 
 - **The kit:** buttons, rows, tables, charts, forms, tabs and a small animated bot, in twelve colour themes.
 - **The guide:** 17 chapters, from "what is a plugin" to tests and sharing. You don't need to have built one before.
@@ -65,7 +71,9 @@ claude plugin test .
 npm test                  # tests the command that makes plugins
 ```
 
-It was made with Claude Code 2.1.358. Plugins that draw are still new, so a later version may need changes here.
+GitHub runs these checks on every upload, and once a week with the newest Claude Code. Plugins that draw are still new, so a later version may need changes here. The kit was last tried by hand with Claude Code 2.1.358.
+
+[CHANGELOG.md](CHANGELOG.md) says what each version brings.
 
 ## Licence
 

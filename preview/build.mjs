@@ -6,6 +6,8 @@ import { bot, frame, lookOf } from "../kit";
 import { linesOf } from "./colour.ts";
 import { PARTS } from "./parts.ts";
 import { groups, pictureNames, pictureOf, pieceOf } from "./pictures.ts";
+// A bot that walks stands where the clock says. A build has one fixed time, so that the same files always give the same pages.
+Date.now = () => 1_800_000_000_000;
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 // The code that the guide shows is the example's own: the lines between "guide: name" and "guide: end", moved to the left edge.
