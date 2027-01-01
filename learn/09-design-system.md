@@ -32,12 +32,24 @@ After that you list what you want, inside one `kit.sheet`, which is the backgrou
 
 ## Use it in your own plugin
 
-A plugin can only import files from its own folder, so you copy the kit:
+A plugin can only import files from its own folder, so the kit has to be copied into yours. One command makes a new plugin with the kit already in it:
 
-1. Copy the whole `groot-kit` folder and rename it.
-2. Put your plugin's name into `.claude-plugin/plugin.json`, `types/index.d.ts` and `hooks/register.tsx`.
-3. In `hooks/register.tsx`, replace `demo(...)` with your own pane.
-4. Throw out what you don't need: `preview/`, `example/`, `learn/` and the two HTML pages. Keep `kit/`, and `sounds/` if you want the sounds.
+```sh
+npx github:Wmg20/groot-kit create my-plugin
+claude --plugin-dir my-plugin
+```
+
+Type `/my-plugin` in VS Code or the desktop app, and you see a bot that follows Claude, a button and a setting. Open `hooks/register.tsx`, find the part that says "The pane", and change it into what you want. You need [Node.js](https://nodejs.org) and Git for the command.
+
+Leave the files in `kit/` as they are. Then you can get a newer kit later, by running this in your plugin's folder:
+
+```sh
+npx github:Wmg20/groot-kit update
+```
+
+If you did change one of them, the command stops and names it, so nothing of yours gets lost.
+
+Do you have a plugin already, such as the water counter? Copy the `kit/` and `sounds/` folders into it, and put the `LICENSE` file into `kit/`.
 
 ## How it's put together
 

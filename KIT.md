@@ -10,7 +10,13 @@ Colours, fonts, sizes, components, motion and sound for Claude Code plugins that
 
 ## Start a plugin with it
 
-Copy this folder. `hooks/register.tsx` is a small working plugin: change its name there, in `.claude-plugin/plugin.json` and in `types/index.d.ts`, then replace `demo(...)` with your own pane. Keep `kit/` and `sounds/`; `preview/`, `example/`, `learn/`, `index.html`, `learn.html` and `kit/demo.tsx` can go once nothing uses them.
+```sh
+npx github:Wmg20/groot-kit create my-plugin
+```
+
+This makes a small working plugin with the kit in it. Change what it draws in `hooks/register.tsx`. `update`, run in the plugin's folder, brings a newer kit: it replaces only files in `kit/` and `sounds/`, and stops if you changed one of them. With `--force` it goes on, and keeps yours as `<file>.old`. The command is in `cli/`, and the plugin it makes is in `cli/template/`.
+
+For a plugin that you have already, copy `kit/` (without `demo.tsx`) and `sounds/` into it, and `LICENSE` into `kit/`.
 
 The types of Claude Code are not in here. It writes them to `.claude-plugin/types` the first time it loads the folder with `--plugin-dir`; until then your editor shows errors.
 

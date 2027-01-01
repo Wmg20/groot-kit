@@ -1,0 +1,15 @@
+{
+  "name": "grootkit",
+  "version": "0.5.0",
+  "description": "Start a Claude Code plugin with a pane of its own, drawn with the Groot kit",
+  "license": "MIT",
+  "author": "Ved Prakash",
+  "homepage": "https://wmg20.github.io/groot-kit/",
+  "repository": { "type": "git", "url": "git+https://github.com/Wmg20/groot-kit.git" },
+  "keywords": ["claude-code", "claude-code-plugin", "ui-kit", "design-system", "pixel-art"],
+  "type": "module",
+  "bin": { "grootkit": "cli/grootkit.mjs" },
+  "files": ["cli/grootkit.mjs", "cli/template", "kit", "!kit/demo.tsx", "sounds"],
+  "engines": { "node": ">=18.17" },
+  "scripts": { "test": "node --test cli/grootkit.test.mjs", "prepublishOnly": "npm test" }
+}

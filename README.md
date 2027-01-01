@@ -24,7 +24,22 @@ Start a new chat in VS Code or the desktop app, and type `/groot-kit`. The termi
 
 ## Build your own plugin
 
-Copy the `kit` and `sounds` folders into your plugin. A plugin can only use code from its own folder, so the kit is made to be copied.
+```sh
+npx github:Wmg20/groot-kit create my-plugin
+claude --plugin-dir my-plugin
+```
+
+Then type `/my-plugin` in VS Code or the desktop app. You get a small working plugin: a bot that follows Claude, a button, a setting, and tests for them. You need [Node.js](https://nodejs.org) 18.17 or later, and Git.
+
+The kit is copied into your plugin, because a plugin can only use code from its own folder. To get a newer kit later, run this in your plugin's folder:
+
+```sh
+npx github:Wmg20/groot-kit update
+```
+
+It changes only `kit` and `sounds`. If you changed a file in there, it stops and tells you which one.
+
+Already have a plugin? Copy the `kit` and `sounds` folders into it, and `LICENSE` into `kit`. This is how you draw with it:
 
 ```tsx
 import { createKit, lookOf, paneWidth } from "../kit";
@@ -47,6 +62,7 @@ You need [Bun](https://bun.sh) to build the two pages, and the `claude` command 
 bun preview/build.mjs     # builds index.html and learn.html
 claude plugin validate .
 claude plugin test .
+npm test                  # tests the command that makes plugins
 ```
 
 It was made with Claude Code 2.1.358. Plugins that draw are still new, so a later version may need changes here.
